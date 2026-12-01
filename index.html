@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com;">
+<title>تسجيل جمل بلغة الإشارة | Sign language recording</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2433;--mute:#5b6577;--acc:#1f6f5c;--acc2:#e8f3ef;--warn:#b3261e;--line:#dcd8ce}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;line-height:1.7;font-size:17px}
+main{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 4px}
+h1{font-size:1.35rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:0 0 .4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+button{font:inherit;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}
+button.sec{background:#fff;color:var(--acc)}
+button.danger{background:#fff;color:var(--warn);border-color:var(--warn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;margin:.7em 0 .2em;font-weight:600}
+input[type=text],input[type=email],select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;margin:.7em 0;font-weight:400}
+.check input{margin-top:.55em;width:20px;height:20px;flex:none}
+ul{padding-inline-start:1.2em;margin:.4em 0}
+.hint{color:var(--mute);font-size:.92rem}
+.sentence{font-size:1.5rem;font-weight:700;background:var(--acc2);border-radius:12px;padding:14px;margin:10px 0;text-align:center}
+.sentence small{display:block;font-size:.95rem;font-weight:400;color:var(--mute)}
+video{width:100%;max-height:60vh;background:#111;border-radius:12px;display:block}
+.bar{height:8px;background:#e7e3d8;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.code{font:700 1.3rem ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--acc2);padding:8px 12px;border-radius:8px;display:inline-block;direction:ltr}
+.demo{background:#fff4d6;border:1px solid #e9c46a;border-radius:10px;padding:10px;margin:10px 0;font-size:.95rem}
+.status{min-height:1.6em;color:var(--mute)}
+.err{color:var(--warn)}
+.hidden{display:none!important}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#d00;margin-inline-end:6px;animation:b 1s infinite}
+@keyframes b{50%{opacity:.2}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 data-i="title"></h1>
+  <button class="sec" id="langBtn" type="button" aria-label="Language">English</button>
+</header>
+<div id="demoBanner" class="demo hidden" data-i="demo"></div>
+
+<!-- Step 1: info + consent -->
+<section id="s1" class="card">
+  <h2 data-i="aboutH"></h2>
+  <p data-i="about"></p>
+  <h2 data-i="useH"></h2>
+  <ul id="useList"></ul>
+  <h2 data-i="faceH"></h2>
+  <p data-i="face"></p>
+  <h2 data-i="withdrawH"></h2>
+  <p data-i="withdraw"></p>
+</section>
+
+<section id="s2" class="card">
+  <h2 data-i="infoH"></h2>
+  <p class="hint" data-i="infoHint"></p>
+  <label for="f_variety" data-i="variety"></label>
+  <select id="f_variety"></select>
+  <label for="f_hearing" data-i="hearing"></label>
+  <select id="f_hearing"></select>
+  <label for="f_age" data-i="age"></label>
+  <select id="f_age"></select>
+  <label for="f_region" data-i="region"></label>
+  <input type="text" id="f_region" maxlength="60" autocomplete="off">
+  <label for="f_contact" data-i="contact"></label>
+  <input type="email" id="f_contact" maxlength="120" autocomplete="off">
+  <p class="hint" data-i="contactHint"></p>
+</section>
+
+<section id="s3" class="card">
+  <h2 data-i="consentH"></h2>
+  <label class="check"><input type="checkbox" id="c1"><span data-i="c1"></span></label>
+  <label class="check"><input type="checkbox" id="c2"><span data-i="c2"></span></label>
+  <label class="check"><input type="checkbox" id="c3"><span data-i="c3"></span></label>
+  <label class="check"><input type="checkbox" id="c4"><span data-i="c4"></span></label>
+  <div class="row"><button id="startBtn" type="button" disabled data-i="start"></button></div>
+  <p class="status err" id="startErr"></p>
+</section>
+
+<!-- Step 2: recording -->
+<section id="rec" class="card hidden">
+  <div class="row" style="justify-content:space-between">
+    <strong id="progText"></strong>
+    <span class="hint" id="durText"></span>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="sentence" id="sentence"></div>
+  <p class="hint" data-i="tip"></p>
+  <video id="vid" playsinline muted></video>
+  <p class="status" id="recStatus" aria-live="polite"></p>
+  <div class="row">
+    <button id="recBtn" type="button"></button>
+    <button id="stopBtn" type="button" class="danger hidden" data-i="stop"></button>
+    <button id="redoBtn" type="button" class="sec hidden" data-i="redo"></button>
+    <button id="sendBtn" type="button" class="hidden" data-i="send"></button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button id="skipBtn" type="button" class="sec" data-i="skip"></button>
+    <button id="finishBtn" type="button" class="sec" data-i="finish"></button>
+  </div>
+</section>
+
+<!-- Step 3: done -->
+<section id="done" class="card hidden">
+  <h2 data-i="doneH"></h2>
+  <p id="doneText"></p>
+  <p><span class="hint" data-i="yourCode"></span><br><span class="code" id="codeOut"></span></p>
+  <p class="hint" data-i="codeHint"></p>
+  <button id="stopCamBtn" type="button" class="sec" data-i="closeCam"></button>
+</section>
+<p class="hint" data-i="foot"></p>
+</main>
+
+<script>
+/* ===== CONFIG ===== */
+const CONFIG = {
+  // Private upload endpoint (POST multipart). Empty = demo mode: nothing leaves the device.
+  uploadUrl: "https://script.google.com/macros/s/AKfycbwld5KDZ7jxSLcA6-42ljsfaerXnzJBx5iaM4r46gGijDedGh9UrC6BnB8JhpRxewQ/exec",
+  // Where volunteers write to withdraw. MUST be set by the research team before launch.
+  contactEmail: "dr.mariam.magdy.911@gmail.com",
+  maxSeconds: 12
+};
+
+const SENTENCES = [
+ ["السلام عليكم، إزيك؟","Peace be upon you, how are you?"],
+ ["اسمي محمد، تشرفت بمعرفتك","My name is Mohamed, nice to meet you"],
+ ["أنا محتاج مساعدة من فضلك","I need help, please"],
+ ["شكراً جزيلاً","Thank you very much"],
+ ["فين أقرب مستشفى؟","Where is the nearest hospital?"],
+ ["أنا مش فاهم، ممكن تعيد تاني؟","I don't understand, can you repeat?"],
+ ["كام الساعة دلوقتي؟","What time is it now?"],
+ ["عايز أروح البيت","I want to go home"],
+ ["الأكل ده طعمه حلو","This food tastes good"],
+ ["أنا بحب أهلي كتير","I love my family a lot"],
+ ["هنتقابل بكرة الصبح","We will meet tomorrow morning"],
+ ["من فضلك اتكلم ببطء","Please speak slowly"],
+ ["عندي ميعاد عند الدكتور","I have a doctor's appointment"],
+ ["كام سعر ده؟","How much is this?"],
+ ["أنا تعبان النهاردة","I am tired today"],
+ ["صباح الخير، يومك سعيد","Good morning, have a nice day"],
+ ["عايز كوباية مياه","I want a glass of water"],
+ ["الشغل بيبدأ الساعة تسعة","Work starts at nine o'clock"],
+ ["ممكن تكتب لي ده؟","Can you write that down for me?"],
+ ["مع السلامة، نشوفك قريب","Goodbye, see you soon"]
+];
+
+const T = {
+ar:{
+ title:"تسجيل جمل بلغة الإشارة",
+ demo:"نسخة تجريبية: التسجيلات لا تُرسل لأي مكان وتبقى على جهازك فقط حتى تُغلق الصفحة.",
+ aboutH:"عن المشروع",
+ about:"نبني بحثاً لتحسين أدوات تساعد الصم وضعاف السمع على التواصل بلغة الإشارة العربية (المصرية والموحدة). نحتاج متطوعين يسجلون أنفسهم بالكاميرا وهم يؤدون جملاً قصيرة بالإشارة. مشاركتك اختيارية وتستغرق نحو ١٠ دقائق، ويمكنك التوقف في أي وقت.",
+ useH:"كيف سنستخدم تسجيلاتك",
+ use:["للبحث وتحسين الأدوات فقط: تدريب واختبار نماذج التعرف على الإشارة.","لن نبيع التسجيلات ولن نستخدمها في إعلانات ولن ننشرها.","لا يوجد معرض عام: التسجيلات تُحفظ في مكان خاص يصل إليه فريق البحث فقط.","لن نعرض وجهك أو اسمك في أي نتيجة منشورة بدون إذن منفصل منك."],
+ faceH:"الكاميرا والوجه",
+ face:"الإشارة تعتمد على اليدين والوجه، لذلك سيظهر وجهك في الفيديو. يُسجَّل الفيديو بدون صوت. لا تسجل أي شخص آخر ولا تظهر في الخلفية معلومات خاصة (أوراق، شاشات، صور).",
+ withdrawH:"الانسحاب وحذف بياناتك",
+ withdraw:"يمكنك الانسحاب وطلب حذف كل تسجيلاتك في أي وقت بدون أي سبب، وبدون أي أثر عليك. بعد إرسال تسجيلاتك ستحصل على رمز مشاركة. أرسل الرمز إلى بريد الفريق وسنحذف كل شيء مرتبط به. إذا انتهى البحث قبل طلبك قد لا نتمكن من إزالة نتائج سبق نشرها بشكل مجمّع، لكنها لن تحتوي على فيديو أو هوية.",
+ infoH:"بيانات عنك (كلها اختيارية)",
+ infoHint:"نجمع أقل قدر ممكن. لا نطلب الاسم ولا رقم الهاتف. يمكنك ترك أي سؤال فارغاً.",
+ variety:"أي لغة إشارة تستخدم؟",
+ hearing:"سمعك",
+ age:"الفئة العمرية",
+ region:"المحافظة أو المدينة (اختياري)",
+ contact:"بريد إلكتروني للتواصل (اختياري، فقط إذا أردت أن نراسلك)",
+ contactHint:"يُحفظ منفصلاً عن الفيديو. اتركه فارغاً إذا لم ترغب.",
+ consentH:"الموافقة",
+ c1:"عمري ١٨ سنة أو أكثر.",
+ c2:"قرأت الشرح أعلاه وأفهم أن التسجيلات (فيديو بدون صوت يظهر فيه وجهي) تُستخدم للبحث وتحسين أدوات لغة الإشارة فقط.",
+ c3:"أوافق على حفظ تسجيلاتي في مكان خاص ومشاركتها مع فريق البحث فقط.",
+ c4:"أفهم أن المشاركة طوعية وأن لي الحق في الانسحاب وطلب الحذف في أي وقت.",
+ start:"ابدأ وافتح الكاميرا",
+ needAll:"يجب الموافقة على كل البنود للمتابعة.",
+ camErr:"تعذر فتح الكاميرا. تأكد من السماح للمتصفح باستخدام الكاميرا ثم حاول مرة أخرى.",
+ noRec:"هذا المتصفح لا يدعم التسجيل بالكاميرا. جرّب Chrome أو Safari حديث.",
+ tip:"قف في مكان مضيء، ودع يديك ووجهك ونصف جسمك ظاهرين. اضغط تسجيل، أدِّ الجملة بالإشارة، ثم اضغط إيقاف.",
+ of:"جملة {a} من {b}",
+ dur:"حتى {s} ثانية",
+ rec:"تسجيل",stop:"إيقاف",redo:"إعادة التسجيل",send:"حفظ والتالي",skip:"تخطي هذه الجملة",finish:"إنهاء الآن",
+ recording:"جارٍ التسجيل…",review:"راجع التسجيل. هل هو واضح؟",
+ sending:"جارٍ الإرسال…",sent:"تم الحفظ.",sendErr:"فشل الإرسال. حاول مرة أخرى.",
+ kept:"(نسخة تجريبية: لم يُرسل إلى أي مكان)",
+ doneH:"شكراً لمشاركتك",
+ doneText:"سجّلت {n} جملة. شكراً على وقتك ومساعدتك.",
+ yourCode:"رمز المشاركة الخاص بك",
+ codeHint:"احتفظ بهذا الرمز. هو الطريقة الوحيدة لنعرف تسجيلاتك إذا أردت حذفها. لا يمكننا الوصول لتسجيلاتك بدونه لأننا لا نحفظ اسمك.",
+ contactLine:"للانسحاب أو الحذف راسل: {e}",
+ noContact:"(يجب أن يضيف الفريق بريد التواصل قبل الإطلاق)",
+ closeCam:"إغلاق الكاميرا",
+ foot:"هذه الصفحة لا تستخدم ملفات تتبع ولا إعلانات.",
+ sv:["لغة الإشارة المصرية","لغة الإشارة العربية الموحدة","كلتاهما","أخرى / لا أعرف"],
+ sh:["أصم","ضعيف السمع","سامع (أتعلم أو أعرف الإشارة)","أفضل عدم الإجابة"],
+ sa:["18–25","26–35","36–50","أكثر من 50","أفضل عدم الإجابة"]
+},
+en:{
+ title:"Record sign language sentences",
+ demo:"Demo version: recordings are not sent anywhere and stay on your device until you close this page.",
+ aboutH:"About this project",
+ about:"We are doing research to improve tools that help deaf and hard-of-hearing people communicate in Arabic sign language (Egyptian and unified Arabic). We need volunteers to record themselves on camera signing short sentences. Taking part is optional, takes about 10 minutes, and you can stop at any time.",
+ useH:"How we will use your recordings",
+ use:["For research and improving the tools only: training and testing sign recognition models.","We will not sell the recordings, use them for ads, or publish them.","There is no public gallery. Recordings are kept in a private place that only the research team can access.","We will not show your face or name in any published result without separate permission from you."],
+ faceH:"Camera and your face",
+ face:"Signing uses the hands and the face, so your face will be visible in the video. Video is recorded without sound. Do not record other people, and keep private items (papers, screens, photos) out of the background.",
+ withdrawH:"Withdrawing and deleting your data",
+ withdraw:"You can withdraw and ask us to delete all your recordings at any time, without giving a reason and without any consequence. After you submit, you get a participation code. Send the code to the team's email and we will delete everything linked to it. If research results were already published in aggregate form before your request, we may not be able to remove them, but they will contain no video or identity.",
+ infoH:"About you (all optional)",
+ infoHint:"We collect as little as possible. We do not ask for your name or phone number. You may leave any question empty.",
+ variety:"Which sign language do you use?",
+ hearing:"Hearing",
+ age:"Age group",
+ region:"Governorate or city (optional)",
+ contact:"Contact email (optional, only if you want us to reach you)",
+ contactHint:"Stored separately from the videos. Leave empty if you prefer.",
+ consentH:"Consent",
+ c1:"I am 18 years old or older.",
+ c2:"I have read the explanation above and understand that the recordings (silent video showing my face) are used only for research and to improve sign language tools.",
+ c3:"I agree to my recordings being stored privately and shared only with the research team.",
+ c4:"I understand taking part is voluntary and I can withdraw and ask for deletion at any time.",
+ start:"Start and open camera",
+ needAll:"You must agree to every item to continue.",
+ camErr:"Could not open the camera. Allow camera access for this browser and try again.",
+ noRec:"This browser cannot record from the camera. Try a recent Chrome or Safari.",
+ tip:"Stand in good light with your hands, face and upper body in view. Press Record, sign the sentence, then press Stop.",
+ of:"Sentence {a} of {b}",
+ dur:"up to {s} seconds",
+ rec:"Record",stop:"Stop",redo:"Record again",send:"Save and next",skip:"Skip this sentence",finish:"Finish now",
+ recording:"Recording…",review:"Review the clip. Is it clear?",
+ sending:"Sending…",sent:"Saved.",sendErr:"Upload failed. Please try again.",
+ kept:"(demo: not sent anywhere)",
+ doneH:"Thank you for taking part",
+ doneText:"You recorded {n} sentences. Thank you for your time and help.",
+ yourCode:"Your participation code",
+ codeHint:"Keep this code. It is the only way we can find your recordings if you want them deleted. We cannot look them up without it because we do not store your name.",
+ contactLine:"To withdraw or delete, write to: {e}",
+ noContact:"(the team must add a contact email before launch)",
+ closeCam:"Turn off camera",
+ foot:"This page uses no trackers and no ads.",
+ sv:["Egyptian Sign Language","Unified Arabic Sign Language","Both","Other / not sure"],
+ sh:["Deaf","Hard of hearing","Hearing (learner or interpreter)","Prefer not to say"],
+ sa:["18–25","26–35","36–50","Over 50","Prefer not to say"]
+}};
+
+let lang = "ar", idx = 0, stream = null, mr = null, chunks = [], blob = null, saved = 0, timer = null;
+const $ = id => document.getElementById(id);
+const code = (() => { const a = new Uint8Array(6); crypto.getRandomValues(a); const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.from(a,x=>c[x%c.length]).join("").replace(/(.{3})(.{3})/,"$1-$2"); })();
+const kept = [];
+
+function fill(sel, arr, keepVal){ const v = sel.value; sel.innerHTML=""; arr.forEach((t,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=t;sel.appendChild(o)}); if(keepVal!==undefined) sel.value=v||"0"; }
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i; if(typeof t[k]==="string") e.textContent=t[k];});
+  $("useList").innerHTML=""; t.use.forEach(x=>{const li=document.createElement("li");li.textContent=x;$("useList").appendChild(li)});
+  fill($("f_variety"),t.sv,1); fill($("f_hearing"),t.sh,1); fill($("f_age"),t.sa,1);
+  $("langBtn").textContent = lang==="ar"?"English":"العربية";
+  $("demoBanner").classList.toggle("hidden", !!CONFIG.uploadUrl);
+  $("recBtn").textContent=t.rec;
+  if(!$("rec").classList.contains("hidden")) showSentence();
+  if(!$("done").classList.contains("hidden")) showDone();
+}
+function showSentence(){
+  const t=T[lang]; const s=SENTENCES[idx];
+  $("progText").textContent=t.of.replace("{a}",idx+1).replace("{b}",SENTENCES.length);
+  $("durText").textContent=t.dur.replace("{s}",CONFIG.maxSeconds);
+  $("bar").style.width=(idx/SENTENCES.length*100)+"%";
+  const main=lang==="ar"?s[0]:s[1], sub=lang==="ar"?s[1]:s[0];
+  $("sentence").innerHTML=""; $("sentence").append(main); const sm=document.createElement("small"); sm.textContent=sub; sm.lang=lang==="ar"?"en":"ar"; sm.dir=lang==="ar"?"ltr":"rtl"; $("sentence").appendChild(sm);
+}
+function ui(state){
+  $("recBtn").classList.toggle("hidden",state!=="idle");
+  $("stopBtn").classList.toggle("hidden",state!=="rec");
+  $("redoBtn").classList.toggle("hidden",state!=="review");
+  $("sendBtn").classList.toggle("hidden",state!=="review");
+  $("skipBtn").disabled=(state==="rec"||state==="sending"); $("finishBtn").disabled=(state==="rec"||state==="sending");
+  $("redoBtn").disabled=$("sendBtn").disabled=(state==="sending");
+}
+function check(){ $("startBtn").disabled=!(["c1","c2","c3","c4"].every(i=>$(i).checked)); }
+["c1","c2","c3","c4"].forEach(i=>$(i).addEventListener("change",check));
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";render()};
+
+$("startBtn").onclick=async()=>{
+  const t=T[lang]; $("startErr").textContent="";
+  if(!["c1","c2","c3","c4"].every(i=>$(i).checked)){$("startErr").textContent=t.needAll;return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){$("startErr").textContent=t.noRec;return}
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false}); }
+  catch(e){ $("startErr").textContent=t.camErr; return }
+  ["s1","s2","s3"].forEach(i=>$(i).classList.add("hidden")); $("rec").classList.remove("hidden");
+  $("vid").srcObject=stream; $("vid").muted=true; await $("vid").play().catch(()=>{});
+  idx=0; showSentence(); ui("idle"); window.scrollTo(0,0);
+};
+$("recBtn").onclick=()=>{
+  const t=T[lang]; chunks=[]; blob=null;
+  $("vid").srcObject=stream; $("vid").controls=false; $("vid").muted=true; $("vid").play();
+  const mt=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+  mr=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:1500000}:undefined);
+  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{clearTimeout(timer); blob=new Blob(chunks,{type:mr.mimeType||"video/webm"}); const v=$("vid"); v.srcObject=null; v.src=URL.createObjectURL(blob); v.controls=true; v.muted=true; $("recStatus").className="status"; $("recStatus").textContent=t.review; ui("review")};
+  mr.start(); ui("rec"); $("recStatus").innerHTML='<span class="dot"></span>'+t.recording;
+  timer=setTimeout(()=>{if(mr.state==="recording")mr.stop()},CONFIG.maxSeconds*1000);
+};
+$("stopBtn").onclick=()=>{if(mr&&mr.state==="recording")mr.stop()};
+function resetLive(){ const v=$("vid"); if(v.src){URL.revokeObjectURL(v.src);v.removeAttribute("src")} v.srcObject=stream; v.controls=false; v.muted=true; v.play().catch(()=>{}); $("recStatus").textContent=""; blob=null; ui("idle"); }
+$("redoBtn").onclick=resetLive;
+function next(){ idx++; if(idx>=SENTENCES.length){finish();return} showSentence(); resetLive(); }
+$("skipBtn").onclick=next;
+$("sendBtn").onclick=async()=>{
+  const t=T[lang]; ui("sending"); $("recStatus").className="status"; $("recStatus").textContent=t.sending;
+  if(!CONFIG.uploadUrl){ kept.push({idx,size:blob.size}); saved++; $("recStatus").textContent=t.sent+" "+t.kept; next(); return }
+  try{
+    const b64=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.onerror=rej;f.readAsDataURL(blob)});
+    const payload=JSON.stringify({code:code,sentence:idx+1,text_ar:SENTENCES[idx][0],variety:$("f_variety").value,hearing:$("f_hearing").value,age:$("f_age").value,region:$("f_region").value.trim(),contact:$("f_contact").value.trim(),consent:"v1",mime:blob.type,video:b64});
+    const r=await fetch(CONFIG.uploadUrl,{method:"POST",body:payload,headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",referrerPolicy:"no-referrer"});
+    const j=await r.json(); if(!j.ok) throw new Error(j.err||r.status);
+    saved++; $("recStatus").textContent=t.sent; next();
+  }catch(e){ $("recStatus").className="status err"; $("recStatus").textContent=t.sendErr; ui("review"); }
+};
+$("finishBtn").onclick=finish;
+function stopCam(){ if(stream){stream.getTracks().forEach(x=>x.stop());stream=null} }
+function finish(){ stopCam(); $("rec").classList.add("hidden"); $("done").classList.remove("hidden"); showDone(); window.scrollTo(0,0); }
+function showDone(){
+  const t=T[lang]; $("doneText").textContent=t.doneText.replace("{n}",saved);
+  $("codeOut").textContent=code;
+  const old=$("contactLine"); if(old) old.remove();
+  const p=document.createElement("p"); p.id="contactLine"; p.textContent=t.contactLine.replace("{e}",CONFIG.contactEmail||t.noContact); $("doneText").after(p);
+}
+$("stopCamBtn").onclick=stopCam;
+window.addEventListener("pagehide",stopCam);
+render();
+</script>
+</body>
+</html>
