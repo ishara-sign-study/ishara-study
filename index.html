@@ -46,7 +46,7 @@ video{width:100%;max-height:60vh;background:#111;border-radius:12px;display:bloc
 <main>
 <header>
   <h1 data-i="title"></h1>
-  <button class="sec" id="langBtn" type="button" aria-label="Language">English</button>
+  <select class="sec" id="langSel" aria-label="Language"></select>
 </header>
 <div id="demoBanner" class="demo hidden" data-i="demo"></div>
 
@@ -126,7 +126,7 @@ video{width:100%;max-height:60vh;background:#111;border-radius:12px;display:bloc
 /* ===== CONFIG ===== */
 const CONFIG = {
   // Private upload endpoint (POST multipart). Empty = demo mode: nothing leaves the device.
-  uploadUrl: "https://script.google.com/macros/s/AKfycbwld5KDZ7jxSLcA6-42ljsfaerXnzJBx5iaM4r46gGijDedGh9UrC6BnB8JhpRxewQ/exec",
+  uploadUrl: "https://script.google.com/macros/s/AKfycbwVDWukqA10-wPlTVJMHaHXXe1cUq1r3lORgRvK0Mb9QsDEDsmgxqDZxGIDv8EXsSo/exec",
   // Where volunteers write to withdraw. MUST be set by the research team before launch.
   contactEmail: "dr.mariam.magdy.911@gmail.com",
   maxSeconds: 12
@@ -251,6 +251,331 @@ en:{
  sa:["18–25","26–35","36–50","Over 50","Prefer not to say"]
 }};
 
+/* ===== LOCALISATION (v2) ===== */
+T.fr = {
+ "title": "Enregistrer des phrases en langue des signes",
+ "demo": "Version de démonstration : les enregistrements ne sont envoyés nulle part et restent sur votre appareil jusqu'à la fermeture de la page.",
+ "aboutH": "À propos du projet",
+ "about": "Nous menons une recherche pour améliorer les outils qui aident les personnes sourdes et malentendantes à communiquer en langue des signes. Nous cherchons des bénévoles pour se filmer en train de signer de courtes phrases. La participation est volontaire, prend environ 10 minutes et vous pouvez arrêter à tout moment.",
+ "useH": "Comment nous utiliserons vos enregistrements",
+ "use": [
+  "Uniquement pour la recherche et l'amélioration des outils : entraînement et évaluation de modèles de reconnaissance des signes.",
+  "Nous ne vendrons pas les enregistrements, ne les utiliserons pas pour de la publicité et ne les publierons pas.",
+  "Il n'y a pas de galerie publique. Les enregistrements sont conservés dans un espace privé accessible seulement à l'équipe de recherche.",
+  "Nous n'afficherons ni votre visage ni votre nom dans un résultat publié sans votre autorisation distincte."
+ ],
+ "faceH": "Caméra et visage",
+ "face": "La langue des signes utilise les mains et le visage : votre visage apparaîtra donc dans la vidéo. La vidéo est enregistrée sans son. N'enregistrez pas d'autres personnes et évitez tout élément privé en arrière-plan (papiers, écrans, photos).",
+ "withdrawH": "Retrait et suppression de vos données",
+ "withdraw": "Vous pouvez vous retirer et demander la suppression de tous vos enregistrements à tout moment, sans motif et sans conséquence. Après l'envoi, vous recevez un code de participation. Envoyez ce code à l'équipe et nous supprimerons tout ce qui y est lié. Si des résultats agrégés ont déjà été publiés avant votre demande, nous pourrons peut-être pas les retirer, mais ils ne contiendront ni vidéo ni identité.",
+ "infoH": "À propos de vous (tout est facultatif)",
+ "infoHint": "Nous collectons le moins possible. Nous ne demandons ni votre nom ni votre numéro de téléphone. Vous pouvez laisser une question vide.",
+ "variety": "Quelle langue des signes utilisez-vous ?",
+ "hearing": "Audition",
+ "age": "Tranche d'âge",
+ "region": "Région ou ville (facultatif)",
+ "contact": "E-mail de contact (facultatif, seulement si vous souhaitez être contacté)",
+ "contactHint": "Conservé séparément des vidéos. Laissez vide si vous préférez.",
+ "consentH": "Consentement",
+ "c1": "J'ai 18 ans ou plus.",
+ "c2": "J'ai lu l'explication ci-dessus et je comprends que les enregistrements (vidéo muette montrant mon visage) servent uniquement à la recherche et à l'amélioration des outils de langue des signes.",
+ "c3": "J'accepte que mes enregistrements soient conservés de façon privée et partagés uniquement avec l'équipe de recherche.",
+ "c4": "Je comprends que la participation est volontaire et que je peux me retirer et demander la suppression à tout moment.",
+ "start": "Commencer et ouvrir la caméra",
+ "needAll": "Vous devez accepter tous les points pour continuer.",
+ "camErr": "Impossible d'ouvrir la caméra. Autorisez l'accès à la caméra pour ce navigateur et réessayez.",
+ "noRec": "Ce navigateur ne peut pas enregistrer avec la caméra. Essayez une version récente de Chrome ou Safari.",
+ "tip": "Placez-vous dans un endroit bien éclairé, mains, visage et buste visibles. Appuyez sur Enregistrer, signez la phrase, puis appuyez sur Arrêter.",
+ "of": "Phrase {a} sur {b}",
+ "dur": "jusqu'à {s} secondes",
+ "rec": "Enregistrer",
+ "stop": "Arrêter",
+ "redo": "Réenregistrer",
+ "send": "Enregistrer et suivant",
+ "skip": "Passer cette phrase",
+ "finish": "Terminer",
+ "recording": "Enregistrement…",
+ "review": "Vérifiez le clip. Est-il net ?",
+ "sending": "Envoi…",
+ "sent": "Enregistré.",
+ "sendErr": "Échec de l'envoi. Réessayez.",
+ "kept": "(démo : non envoyé)",
+ "doneH": "Merci pour votre participation",
+ "doneText": "Vous avez enregistré {n} phrases. Merci pour votre temps et votre aide.",
+ "yourCode": "Votre code de participation",
+ "codeHint": "Conservez ce code. C'est le seul moyen de retrouver vos enregistrements si vous voulez les faire supprimer. Nous ne pouvons pas les retrouver sans lui, car nous ne conservons pas votre nom.",
+ "contactLine": "Pour vous retirer ou demander une suppression, écrivez à : {e}",
+ "noContact": "(l'équipe doit ajouter un e-mail de contact avant le lancement)",
+ "closeCam": "Éteindre la caméra",
+ "foot": "Cette page n'utilise ni traceurs ni publicités.",
+ "sv": [
+  "Langue des signes égyptienne",
+  "Langue des signes arabe unifiée",
+  "Les deux",
+  "Autre / je ne sais pas"
+ ],
+ "sh": [
+  "Sourd",
+  "Malentendant",
+  "Entendant (apprenant ou interprète)",
+  "Je préfère ne pas répondre"
+ ],
+ "sa": [
+  "18–25",
+  "26–35",
+  "36–50",
+  "Plus de 50",
+  "Je préfère ne pas répondre"
+ ]
+};
+T.de = {
+ "title": "Sätze in Gebärdensprache aufnehmen",
+ "demo": "Demo-Version: Aufnahmen werden nirgendwohin gesendet und bleiben auf Ihrem Gerät, bis Sie die Seite schließen.",
+ "aboutH": "Über das Projekt",
+ "about": "Wir forschen, um Hilfsmittel zu verbessern, mit denen gehörlose und schwerhörige Menschen in Gebärdensprache kommunizieren können. Wir suchen Freiwillige, die sich beim Gebärden kurzer Sätze filmen. Die Teilnahme ist freiwillig, dauert etwa 10 Minuten, und Sie können jederzeit aufhören.",
+ "useH": "Wie wir Ihre Aufnahmen verwenden",
+ "use": [
+  "Nur für Forschung und Verbesserung der Hilfsmittel: Training und Prüfung von Gebärden-Erkennungsmodellen.",
+  "Wir verkaufen die Aufnahmen nicht, nutzen sie nicht für Werbung und veröffentlichen sie nicht.",
+  "Es gibt keine öffentliche Galerie. Die Aufnahmen liegen an einem privaten Ort, auf den nur das Forschungsteam Zugriff hat.",
+  "Wir zeigen Ihr Gesicht oder Ihren Namen in keinem veröffentlichten Ergebnis ohne Ihre gesonderte Erlaubnis."
+ ],
+ "faceH": "Kamera und Gesicht",
+ "face": "Gebärden nutzen Hände und Gesicht, deshalb ist Ihr Gesicht im Video zu sehen. Das Video wird ohne Ton aufgenommen. Nehmen Sie keine anderen Personen auf und halten Sie private Dinge (Papiere, Bildschirme, Fotos) aus dem Hintergrund.",
+ "withdrawH": "Rücktritt und Löschung Ihrer Daten",
+ "withdraw": "Sie können jederzeit ohne Grund und ohne Folgen zurücktreten und die Löschung aller Aufnahmen verlangen. Nach dem Senden erhalten Sie einen Teilnahmecode. Senden Sie diesen Code an das Team, und wir löschen alles, was damit verknüpft ist. Wurden bereits zusammengefasste Ergebnisse veröffentlicht, können wir diese möglicherweise nicht entfernen; sie enthalten jedoch kein Video und keine Identität.",
+ "infoH": "Angaben zu Ihnen (alles freiwillig)",
+ "infoHint": "Wir erheben so wenig wie möglich. Wir fragen weder nach Ihrem Namen noch nach Ihrer Telefonnummer. Sie können jede Frage leer lassen.",
+ "variety": "Welche Gebärdensprache verwenden Sie?",
+ "hearing": "Hören",
+ "age": "Altersgruppe",
+ "region": "Region oder Stadt (optional)",
+ "contact": "Kontakt-E-Mail (optional, nur wenn Sie kontaktiert werden möchten)",
+ "contactHint": "Getrennt von den Videos gespeichert. Leer lassen, wenn Sie das nicht möchten.",
+ "consentH": "Einwilligung",
+ "c1": "Ich bin 18 Jahre oder älter.",
+ "c2": "Ich habe die Erklärung oben gelesen und verstehe, dass die Aufnahmen (stummes Video mit meinem Gesicht) nur für Forschung und die Verbesserung von Gebärdensprach-Hilfsmitteln verwendet werden.",
+ "c3": "Ich bin damit einverstanden, dass meine Aufnahmen privat gespeichert und nur mit dem Forschungsteam geteilt werden.",
+ "c4": "Ich verstehe, dass die Teilnahme freiwillig ist und ich jederzeit zurücktreten und die Löschung verlangen kann.",
+ "start": "Starten und Kamera öffnen",
+ "needAll": "Sie müssen allen Punkten zustimmen, um fortzufahren.",
+ "camErr": "Die Kamera konnte nicht geöffnet werden. Erlauben Sie den Kamerazugriff für diesen Browser und versuchen Sie es erneut.",
+ "noRec": "Dieser Browser kann nicht mit der Kamera aufnehmen. Versuchen Sie ein aktuelles Chrome oder Safari.",
+ "tip": "Stellen Sie sich in gutes Licht, Hände, Gesicht und Oberkörper im Bild. Auf Aufnehmen drücken, den Satz gebärden, dann auf Stopp drücken.",
+ "of": "Satz {a} von {b}",
+ "dur": "bis zu {s} Sekunden",
+ "rec": "Aufnehmen",
+ "stop": "Stopp",
+ "redo": "Neu aufnehmen",
+ "send": "Speichern und weiter",
+ "skip": "Diesen Satz überspringen",
+ "finish": "Jetzt beenden",
+ "recording": "Aufnahme läuft…",
+ "review": "Prüfen Sie den Clip. Ist er klar?",
+ "sending": "Wird gesendet…",
+ "sent": "Gespeichert.",
+ "sendErr": "Senden fehlgeschlagen. Bitte erneut versuchen.",
+ "kept": "(Demo: nicht gesendet)",
+ "doneH": "Danke für Ihre Teilnahme",
+ "doneText": "Sie haben {n} Sätze aufgenommen. Danke für Ihre Zeit und Hilfe.",
+ "yourCode": "Ihr Teilnahmecode",
+ "codeHint": "Bewahren Sie diesen Code auf. Nur damit können wir Ihre Aufnahmen finden, wenn Sie sie löschen möchten. Ohne ihn können wir sie nicht zuordnen, weil wir Ihren Namen nicht speichern.",
+ "contactLine": "Zum Rücktritt oder Löschen schreiben Sie an: {e}",
+ "noContact": "(das Team muss vor dem Start eine Kontakt-E-Mail eintragen)",
+ "closeCam": "Kamera ausschalten",
+ "foot": "Diese Seite verwendet keine Tracker und keine Werbung.",
+ "sv": [
+  "Ägyptische Gebärdensprache",
+  "Vereinheitlichte arabische Gebärdensprache",
+  "Beide",
+  "Andere / nicht sicher"
+ ],
+ "sh": [
+  "Gehörlos",
+  "Schwerhörig",
+  "Hörend (Lernende oder Dolmetschende)",
+  "Keine Angabe"
+ ],
+ "sa": [
+  "18–25",
+  "26–35",
+  "36–50",
+  "Über 50",
+  "Keine Angabe"
+ ]
+};
+T.zh = {
+ "title": "录制手语句子",
+ "demo": "演示版本：录像不会发送到任何地方，关闭页面后即从您的设备消失。",
+ "aboutH": "关于这个项目",
+ "about": "我们正在做研究，帮助聋人和听障人士用手语交流的工具变得更好。我们需要志愿者拍摄自己打手语的短视频。参与完全自愿，大约十分钟，随时可以停止。",
+ "useH": "我们如何使用您的录像",
+ "use": [
+  "只用于研究和改进工具：训练与测试手语识别模型。",
+  "我们不会出售录像，不会用于广告，也不会公开。",
+  "没有公开的展示页。录像保存在只有研究团队可以访问的私人位置。",
+  "未经您另外同意，我们不会在任何公开结果中展示您的脸或姓名。"
+ ],
+ "faceH": "摄像头和您的脸",
+ "face": "打手语需要手和脸，所以视频中会看到您的脸。视频不录音。请不要拍到其他人，也不要把私人内容（文件、屏幕、照片）留在背景里。",
+ "withdrawH": "退出和删除您的数据",
+ "withdraw": "您可以随时退出并要求删除全部录像，不需要理由，也不会有任何影响。提交后您会得到一个参与码。把这个码发给团队，我们会删除与之关联的所有内容。如果汇总结果在您提出要求之前已经发表，我们可能无法撤回，但其中不会包含视频或身份信息。",
+ "infoH": "关于您（全部可选）",
+ "infoHint": "我们只收集最少的信息。不会问您的姓名或电话。任何问题都可以留空。",
+ "variety": "您使用哪种手语？",
+ "hearing": "听力情况",
+ "age": "年龄段",
+ "region": "地区或城市（可选）",
+ "contact": "联系邮箱（可选，仅当您希望我们联系您）",
+ "contactHint": "与视频分开保存。不想留就留空。",
+ "consentH": "同意",
+ "c1": "我已满 18 岁。",
+ "c2": "我已阅读上面的说明，并明白录像（显示我面部、没有声音的视频）只用于研究和改进手语工具。",
+ "c3": "我同意把录像保存在私人位置，并且只与研究团队共享。",
+ "c4": "我明白参与是自愿的，我可以随时退出并要求删除。",
+ "start": "开始并打开摄像头",
+ "needAll": "必须同意所有项目才能继续。",
+ "camErr": "无法打开摄像头。请允许此浏览器使用摄像头，然后重试。",
+ "noRec": "此浏览器不支持摄像头录制。请使用较新的 Chrome 或 Safari。",
+ "tip": "请在光线充足的地方，让双手、脸和上半身都在画面里。按录制，打完这句手语，再按停止。",
+ "of": "第 {a} 句，共 {b} 句",
+ "dur": "最长 {s} 秒",
+ "rec": "录制",
+ "stop": "停止",
+ "redo": "重新录制",
+ "send": "保存并继续",
+ "skip": "跳过这句",
+ "finish": "现在结束",
+ "recording": "正在录制…",
+ "review": "请检查这段视频，清楚吗？",
+ "sending": "正在发送…",
+ "sent": "已保存。",
+ "sendErr": "发送失败，请重试。",
+ "kept": "（演示：未发送）",
+ "doneH": "感谢您的参与",
+ "doneText": "您录制了 {n} 句。感谢您的时间和帮助。",
+ "yourCode": "您的参与码",
+ "codeHint": "请保存这个码。如果以后要删除录像，这是我们找到它们的唯一方式。没有它我们无法查到，因为我们不保存您的姓名。",
+ "contactLine": "如需退出或删除，请写信至：{e}",
+ "noContact": "（团队必须在发布前填写联系邮箱）",
+ "closeCam": "关闭摄像头",
+ "foot": "本页不使用跟踪工具，也没有广告。",
+ "sv": [
+  "埃及手语",
+  "统一阿拉伯手语",
+  "两者都用",
+  "其他／不确定"
+ ],
+ "sh": [
+  "聋人",
+  "听障",
+  "听人（学习者或翻译）",
+  "不愿回答"
+ ],
+ "sa": [
+  "18–25",
+  "26–35",
+  "36–50",
+  "50 岁以上",
+  "不愿回答"
+ ]
+};
+T.ja = {
+ "title": "手話の文を録画する",
+ "demo": "デモ版：録画はどこにも送信されず、ページを閉じるまで端末内に残ります。",
+ "aboutH": "この研究について",
+ "about": "ろう者・難聴の方が手話でコミュニケーションするためのツールを良くする研究をしています。短い文を手話で表すところを撮影してくださるボランティアを募集しています。参加は任意で、10分ほど、いつでも中止できます。",
+ "useH": "録画の使い方",
+ "use": [
+  "研究とツールの改善のみ：手話認識モデルの学習と評価。",
+  "録画を販売したり、広告に使ったり、公開したりしません。",
+  "公開ギャラリーはありません。録画は研究チームだけがアクセスできる非公開の場所に保存します。",
+  "別途の許可なく、公開する結果に顔や名前を出しません。"
+ ],
+ "faceH": "カメラと顔",
+ "face": "手話は手と顔を使うため、動画に顔が映ります。音声は録音しません。他の人を撮影しないでください。背景に私的なもの（書類、画面、写真）が入らないようにしてください。",
+ "withdrawH": "参加の取りやめとデータ削除",
+ "withdraw": "いつでも理由なく、不利益なく参加を取りやめ、すべての録画の削除を求められます。送信後に参加コードが表示されます。そのコードをチームに送っていただければ、ひもづくすべてを削除します。すでに集計結果が公表されている場合は取り下げられないことがありますが、動画や個人情報は含まれません。",
+ "infoH": "あなたについて（すべて任意）",
+ "infoHint": "必要最小限だけを集めます。名前も電話番号も聞きません。空欄のままでかまいません。",
+ "variety": "どの手話を使いますか？",
+ "hearing": "聴力",
+ "age": "年齢層",
+ "region": "地域・都市（任意）",
+ "contact": "連絡先メール（任意、連絡を希望する場合のみ）",
+ "contactHint": "動画とは別に保存します。希望しない場合は空欄にしてください。",
+ "consentH": "同意",
+ "c1": "18歳以上です。",
+ "c2": "上の説明を読み、録画（顔が映る音声なしの動画）が研究と手話ツールの改善にのみ使われることを理解しました。",
+ "c3": "録画が非公開で保存され、研究チームにのみ共有されることに同意します。",
+ "c4": "参加は任意で、いつでも取りやめと削除を求められることを理解しました。",
+ "start": "開始してカメラを開く",
+ "needAll": "続けるにはすべての項目に同意してください。",
+ "camErr": "カメラを開けませんでした。このブラウザのカメラ使用を許可して、もう一度お試しください。",
+ "noRec": "このブラウザはカメラ録画に対応していません。新しい Chrome か Safari をお試しください。",
+ "tip": "明るい場所で、手・顔・上半身が画面に入るようにしてください。録画を押し、文を手話で表し、停止を押します。",
+ "of": "{b} 文中 {a} 文目",
+ "dur": "最大 {s} 秒",
+ "rec": "録画",
+ "stop": "停止",
+ "redo": "撮り直す",
+ "send": "保存して次へ",
+ "skip": "この文をとばす",
+ "finish": "今すぐ終了",
+ "recording": "録画中…",
+ "review": "録画を確認してください。はっきり写っていますか？",
+ "sending": "送信中…",
+ "sent": "保存しました。",
+ "sendErr": "送信に失敗しました。もう一度お試しください。",
+ "kept": "（デモ：送信されていません）",
+ "doneH": "ご参加ありがとうございます",
+ "doneText": "{n} 文を録画しました。お時間とご協力に感謝します。",
+ "yourCode": "あなたの参加コード",
+ "codeHint": "このコードを保管してください。削除を希望されるときに録画を特定する唯一の方法です。名前を保存していないため、コードがないと探せません。",
+ "contactLine": "取りやめ・削除のご連絡先：{e}",
+ "noContact": "（公開前にチームが連絡先メールを設定する必要があります）",
+ "closeCam": "カメラを止める",
+ "foot": "このページはトラッカーも広告も使用していません。",
+ "sv": [
+  "エジプト手話",
+  "統一アラビア手話",
+  "両方",
+  "その他／わからない"
+ ],
+ "sh": [
+  "ろう者",
+  "難聴",
+  "聴者（学習者・通訳者）",
+  "答えたくない"
+ ],
+ "sa": [
+  "18–25",
+  "26–35",
+  "36–50",
+  "50代以上",
+  "答えたくない"
+ ]
+};
+
+/* STAGED: only reviewed languages are offered. fr, de, zh and ja are built and hidden
+   until a native Deaf signer reviews their prompt set and the consent wording is cleared. */
+const LANGS = ["ar","en"];
+const LANGS_HIDDEN = ["fr","de","zh","ja"];
+const LANG_LABEL = {ar:"العربية",en:"English",fr:"Français",de:"Deutsch",zh:"中文",ja:"日本語"};
+
+/* Prompt sentences per prompt language. The Arabic set is the Egyptian Sign Language set.
+   Each other set is written for that language's sign language and MUST be reviewed by a
+   native Deaf signer of that language before it is used with volunteers. */
+const PROMPTS = {
+ ar: SENTENCES.map(s=>s[0]),
+ en: ["Peace be upon you, how are you?", "My name is Mohamed, nice to meet you", "I need help, please", "Thank you very much", "Where is the nearest hospital?", "I don't understand, can you repeat?", "What time is it now?", "I want to go home", "This food tastes good", "I love my family a lot", "We will meet tomorrow morning", "Please speak slowly", "I have a doctor's appointment", "How much is this?", "I am tired today", "Good morning, have a nice day", "I want a glass of water", "Work starts at nine o'clock", "Can you write that down for me?", "Goodbye, see you soon"],
+ fr: ["Bonjour, comment allez-vous ?", "Je m'appelle Mohamed, enchanté", "J'ai besoin d'aide, s'il vous plaît", "Merci beaucoup", "Où est l'hôpital le plus proche ?", "Je ne comprends pas, pouvez-vous répéter ?", "Quelle heure est-il ?", "Je veux rentrer à la maison", "Ce plat est délicieux", "J'aime beaucoup ma famille", "On se voit demain matin", "Parlez lentement, s'il vous plaît", "J'ai rendez-vous chez le médecin", "Combien ça coûte ?", "Je suis fatigué aujourd'hui", "Bonjour, bonne journée", "Je voudrais un verre d'eau", "Le travail commence à neuf heures", "Pouvez-vous me l'écrire ?", "Au revoir, à bientôt"],
+ de: ["Hallo, wie geht es Ihnen?", "Ich heiße Mohamed, freut mich", "Ich brauche bitte Hilfe", "Vielen Dank", "Wo ist das nächste Krankenhaus?", "Ich verstehe nicht, können Sie das wiederholen?", "Wie spät ist es?", "Ich möchte nach Hause gehen", "Das Essen schmeckt gut", "Ich liebe meine Familie sehr", "Wir sehen uns morgen früh", "Bitte sprechen Sie langsam", "Ich habe einen Arzttermin", "Wie viel kostet das?", "Ich bin heute müde", "Guten Morgen, einen schönen Tag", "Ich möchte ein Glas Wasser", "Die Arbeit beginnt um neun Uhr", "Können Sie das aufschreiben?", "Auf Wiedersehen, bis bald"],
+ zh: ["你好，你好吗？", "我叫穆罕默德，很高兴认识你", "请帮帮我", "非常感谢", "最近的医院在哪里？", "我不明白，可以再说一遍吗？", "现在几点了？", "我想回家", "这个菜很好吃", "我很爱我的家人", "我们明天早上见", "请说慢一点", "我约了医生", "这个多少钱？", "我今天很累", "早上好，祝你今天愉快", "我想要一杯水", "九点开始上班", "可以帮我写下来吗？", "再见，回头见"],
+ ja: ["こんにちは、お元気ですか？", "私はモハメドです、はじめまして", "助けてください", "どうもありがとうございます", "一番近い病院はどこですか？", "わかりません、もう一度言ってください", "今何時ですか？", "家に帰りたいです", "この料理はおいしいです", "家族が大好きです", "明日の朝に会いましょう", "ゆっくり話してください", "病院の予約があります", "これはいくらですか？", "今日は疲れています", "おはようございます、良い一日を", "水を一杯ください", "仕事は九時に始まります", "ここに書いてもらえますか？", "さようなら、また会いましょう"]
+};
+
+
 let lang = "ar", idx = 0, stream = null, mr = null, chunks = [], blob = null, saved = 0, timer = null;
 const $ = id => document.getElementById(id);
 const code = (() => { const a = new Uint8Array(6); crypto.getRandomValues(a); const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.from(a,x=>c[x%c.length]).join("").replace(/(.{3})(.{3})/,"$1-$2"); })();
@@ -263,18 +588,20 @@ function render(){
   document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i; if(typeof t[k]==="string") e.textContent=t[k];});
   $("useList").innerHTML=""; t.use.forEach(x=>{const li=document.createElement("li");li.textContent=x;$("useList").appendChild(li)});
   fill($("f_variety"),t.sv,1); fill($("f_hearing"),t.sh,1); fill($("f_age"),t.sa,1);
-  $("langBtn").textContent = lang==="ar"?"English":"العربية";
+  if(!$("langSel").dataset.ready){LANGS.forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=LANG_LABEL[l];$("langSel").appendChild(o)});$("langSel").dataset.ready="1";}
+ $("langSel").value = lang;
   $("demoBanner").classList.toggle("hidden", !!CONFIG.uploadUrl);
   $("recBtn").textContent=t.rec;
   if(!$("rec").classList.contains("hidden")) showSentence();
   if(!$("done").classList.contains("hidden")) showDone();
 }
+function prompts(){ return PROMPTS[lang] || PROMPTS.en; }
 function showSentence(){
-  const t=T[lang]; const s=SENTENCES[idx];
-  $("progText").textContent=t.of.replace("{a}",idx+1).replace("{b}",SENTENCES.length);
+  const t=T[lang]; const set=prompts(); const n=set.length;
+  $("progText").textContent=t.of.replace("{a}",idx+1).replace("{b}",n);
   $("durText").textContent=t.dur.replace("{s}",CONFIG.maxSeconds);
-  $("bar").style.width=(idx/SENTENCES.length*100)+"%";
-  const main=lang==="ar"?s[0]:s[1], sub=lang==="ar"?s[1]:s[0];
+  $("bar").style.width=(idx/n*100)+"%";
+  const main=set[idx], sub=(lang==="ar"?SENTENCES[idx][1]:SENTENCES[idx][0]);
   $("sentence").innerHTML=""; $("sentence").append(main); const sm=document.createElement("small"); sm.textContent=sub; sm.lang=lang==="ar"?"en":"ar"; sm.dir=lang==="ar"?"ltr":"rtl"; $("sentence").appendChild(sm);
 }
 function ui(state){
@@ -287,7 +614,7 @@ function ui(state){
 }
 function check(){ $("startBtn").disabled=!(["c1","c2","c3","c4"].every(i=>$(i).checked)); }
 ["c1","c2","c3","c4"].forEach(i=>$(i).addEventListener("change",check));
-$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";render()};
+$("langSel").onchange=(e)=>{lang=e.target.value;render()};
 
 $("startBtn").onclick=async()=>{
   const t=T[lang]; $("startErr").textContent="";
@@ -312,14 +639,14 @@ $("recBtn").onclick=()=>{
 $("stopBtn").onclick=()=>{if(mr&&mr.state==="recording")mr.stop()};
 function resetLive(){ const v=$("vid"); if(v.src){URL.revokeObjectURL(v.src);v.removeAttribute("src")} v.srcObject=stream; v.controls=false; v.muted=true; v.play().catch(()=>{}); $("recStatus").textContent=""; blob=null; ui("idle"); }
 $("redoBtn").onclick=resetLive;
-function next(){ idx++; if(idx>=SENTENCES.length){finish();return} showSentence(); resetLive(); }
+function next(){ idx++; if(idx>=prompts().length){finish();return} showSentence(); resetLive(); }
 $("skipBtn").onclick=next;
 $("sendBtn").onclick=async()=>{
   const t=T[lang]; ui("sending"); $("recStatus").className="status"; $("recStatus").textContent=t.sending;
   if(!CONFIG.uploadUrl){ kept.push({idx,size:blob.size}); saved++; $("recStatus").textContent=t.sent+" "+t.kept; next(); return }
   try{
     const b64=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.onerror=rej;f.readAsDataURL(blob)});
-    const payload=JSON.stringify({code:code,sentence:idx+1,text_ar:SENTENCES[idx][0],variety:$("f_variety").value,hearing:$("f_hearing").value,age:$("f_age").value,region:$("f_region").value.trim(),contact:$("f_contact").value.trim(),consent:"v1",mime:blob.type,video:b64});
+    const payload=JSON.stringify({code:code,sentence:idx+1,text_ar:SENTENCES[idx][0],prompt_lang:lang,prompt_text:prompts()[idx],sign_language:$("f_variety").value,variety:$("f_variety").value,hearing:$("f_hearing").value,age:$("f_age").value,region:$("f_region").value.trim(),contact:$("f_contact").value.trim(),consent:"v2-"+lang,page_version:"2",mime:blob.type,video:b64});
     const r=await fetch(CONFIG.uploadUrl,{method:"POST",body:payload,headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",referrerPolicy:"no-referrer"});
     const j=await r.json(); if(!j.ok) throw new Error(j.err||r.status);
     saved++; $("recStatus").textContent=t.sent; next();
