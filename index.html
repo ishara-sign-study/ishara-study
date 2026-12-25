@@ -12,8 +12,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;line-height:1.7;font-size:17px}
 main{max-width:720px;margin:0 auto;padding:16px 16px 60px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 4px}header{flex-wrap:wrap;gap:8px 12px}h1{flex:1 1 auto;min-width:0}#langSel{width:auto;max-width:190px;flex:0 0 auto}
-h1{font-size:1.35rem;margin:.2em 0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:8px 0 4px}
+h1{font-size:1.35rem;margin:.2em 0;flex:1 1 auto;min-width:0}
+header select#langSel{flex:0 0 auto;width:auto;min-width:150px;max-width:190px}
 h2{font-size:1.15rem;margin:0 0 .4em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
 button{font:inherit;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}
@@ -164,7 +165,7 @@ ar:{
  useH:"كيف سنستخدم تسجيلاتك",
  use:["للبحث وتحسين الأدوات فقط: تدريب واختبار نماذج التعرف على الإشارة.","لن نبيع التسجيلات ولن نستخدمها في إعلانات ولن ننشرها.","لا يوجد معرض عام: التسجيلات تُحفظ في مكان خاص يصل إليه فريق البحث فقط.","لن نعرض وجهك أو اسمك في أي نتيجة منشورة بدون إذن منفصل منك."],
  faceH:"الكاميرا والوجه",
- face:"الإشارة تعتمد على اليدين والوجه، لذلك سيظهر وجهك في الفيديو. يُسجَّل الفيديو بدون صوت. لا تسجل أي شخص آخر ولا تظهر في الخلفية معلومات خاصة (أوراق، شاشات، صور).",
+ face:"الإشارة تعتمد على اليدين والوجه، لذلك سيظهر وجهك في الفيديو. يُسجَّل الفيديو بدون صوت. لا تسجل أي شخص آخر ولا تظهر في الخلفية معلومات خاصة (أوراق، شاشات، صور). مهم: خلّي الموبايل على نفس الارتفاع والمسافة، وابقَ في نفس المكان في كل مقطع، وسجّل كل المقاطع في جلسة واحدة.",
  withdrawH:"الانسحاب وحذف بياناتك",
  withdraw:"يمكنك الانسحاب وطلب حذف كل تسجيلاتك في أي وقت بدون أي سبب، وبدون أي أثر عليك. بعد إرسال تسجيلاتك ستحصل على رمز مشاركة. أرسل الرمز إلى بريد الفريق وسنحذف كل شيء مرتبط به. إذا انتهى البحث قبل طلبك قد لا نتمكن من إزالة نتائج سبق نشرها بشكل مجمّع، لكنها لن تحتوي على فيديو أو هوية.",
  infoH:"بيانات عنك (كلها اختيارية)",
@@ -211,7 +212,7 @@ en:{
  useH:"How we will use your recordings",
  use:["For research and improving the tools only: training and testing sign recognition models.","We will not sell the recordings, use them for ads, or publish them.","There is no public gallery. Recordings are kept in a private place that only the research team can access.","We will not show your face or name in any published result without separate permission from you."],
  faceH:"Camera and your face",
- face:"Signing uses the hands and the face, so your face will be visible in the video. Video is recorded without sound. Do not record other people, and keep private items (papers, screens, photos) out of the background.",
+ face:"Signing uses the hands and the face, so your face will be visible in the video. Video is recorded without sound. Do not record other people, and keep private items (papers, screens, photos) out of the background. Important: keep the phone at the same height and distance and stand in the same spot for every clip, and record all your clips in one sitting.",
  withdrawH:"Withdrawing and deleting your data",
  withdraw:"You can withdraw and ask us to delete all your recordings at any time, without giving a reason and without any consequence. After you submit, you get a participation code. Send the code to the team's email and we will delete everything linked to it. If research results were already published in aggregate form before your request, we may not be able to remove them, but they will contain no video or identity.",
  infoH:"About you (all optional)",
