@@ -165,7 +165,7 @@ ar:{
  useH:"كيف سنستخدم تسجيلاتك",
  use:["للبحث وتحسين الأدوات فقط: تدريب واختبار نماذج التعرف على الإشارة.","لن نبيع التسجيلات ولن نستخدمها في إعلانات ولن ننشرها.","لا يوجد معرض عام: التسجيلات تُحفظ في مكان خاص يصل إليه فريق البحث فقط.","لن نعرض وجهك أو اسمك في أي نتيجة منشورة بدون إذن منفصل منك."],
  faceH:"الكاميرا والوجه",
- face:"الإشارة تعتمد على اليدين والوجه، لذلك سيظهر وجهك في الفيديو. يُسجَّل الفيديو بدون صوت. لا تسجل أي شخص آخر ولا تظهر في الخلفية معلومات خاصة (أوراق، شاشات، صور). مهم: خلّي الموبايل على نفس الارتفاع والمسافة، وابقَ في نفس المكان في كل مقطع، وسجّل كل المقاطع في جلسة واحدة.",
+ face:"الإشارة تعتمد على اليدين والوجه، لذلك سيظهر وجهك في الفيديو. يُسجَّل الفيديو بدون صوت. لا تسجل أي شخص آخر ولا تظهر في الخلفية معلومات خاصة (أوراق، شاشات، صور). مهم: سجّل كل جملة ٣ مرات ورا بعض (تسجيل ١ و٢ و٣) وبينهم ثواني، وخلّي الموبايل على نفس الارتفاع والمسافة، وابقَ في نفس المكان في كل مقطع، وسجّل كل المقاطع في جلسة واحدة.",
  withdrawH:"الانسحاب وحذف بياناتك",
  withdraw:"يمكنك الانسحاب وطلب حذف كل تسجيلاتك في أي وقت بدون أي سبب، وبدون أي أثر عليك. بعد إرسال تسجيلاتك ستحصل على رمز مشاركة. أرسل الرمز إلى بريد الفريق وسنحذف كل شيء مرتبط به. إذا انتهى البحث قبل طلبك قد لا نتمكن من إزالة نتائج سبق نشرها بشكل مجمّع، لكنها لن تحتوي على فيديو أو هوية.",
  infoH:"بيانات عنك (كلها اختيارية)",
@@ -187,6 +187,7 @@ ar:{
  noRec:"هذا المتصفح لا يدعم التسجيل بالكاميرا. جرّب Chrome أو Safari حديث.",
  tip:"قف في مكان مضيء، ودع يديك ووجهك ونصف جسمك ظاهرين. اضغط تسجيل، أدِّ الجملة بالإشارة، ثم اضغط إيقاف.",
  of:"جملة {a} من {b}",
+ take:"تسجيل {t} من {m}",
  dur:"حتى {s} ثانية",
  rec:"تسجيل",stop:"إيقاف",redo:"إعادة التسجيل",send:"حفظ والتالي",skip:"تخطي هذه الجملة",finish:"إنهاء الآن",
  recording:"جارٍ التسجيل…",review:"راجع التسجيل. هل هو واضح؟",
@@ -212,7 +213,7 @@ en:{
  useH:"How we will use your recordings",
  use:["For research and improving the tools only: training and testing sign recognition models.","We will not sell the recordings, use them for ads, or publish them.","There is no public gallery. Recordings are kept in a private place that only the research team can access.","We will not show your face or name in any published result without separate permission from you."],
  faceH:"Camera and your face",
- face:"Signing uses the hands and the face, so your face will be visible in the video. Video is recorded without sound. Do not record other people, and keep private items (papers, screens, photos) out of the background. Important: keep the phone at the same height and distance and stand in the same spot for every clip, and record all your clips in one sitting.",
+ face:"Signing uses the hands and the face, so your face will be visible in the video. Video is recorded without sound. Do not record other people, and keep private items (papers, screens, photos) out of the background. Important: record each sentence three times in a row (take 1, 2 and 3) with a few seconds between them, keep the phone at the same height and distance, stand in the same spot for every clip, and record all your clips in one sitting.",
  withdrawH:"Withdrawing and deleting your data",
  withdraw:"You can withdraw and ask us to delete all your recordings at any time, without giving a reason and without any consequence. After you submit, you get a participation code. Send the code to the team's email and we will delete everything linked to it. If research results were already published in aggregate form before your request, we may not be able to remove them, but they will contain no video or identity.",
  infoH:"About you (all optional)",
@@ -234,6 +235,7 @@ en:{
  noRec:"This browser cannot record from the camera. Try a recent Chrome or Safari.",
  tip:"Stand in good light with your hands, face and upper body in view. Press Record, sign the sentence, then press Stop.",
  of:"Sentence {a} of {b}",
+ take:"Take {t} of {m}",
  dur:"up to {s} seconds",
  rec:"Record",stop:"Stop",redo:"Record again",send:"Save and next",skip:"Skip this sentence",finish:"Finish now",
  recording:"Recording…",review:"Review the clip. Is it clear?",
@@ -578,6 +580,7 @@ const PROMPTS = {
 
 
 let lang = "ar", idx = 0, stream = null, mr = null, chunks = [], blob = null, saved = 0, timer = null;
+const TAKES = 3;
 const $ = id => document.getElementById(id);
 const code = (() => { const a = new Uint8Array(6); crypto.getRandomValues(a); const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return Array.from(a,x=>c[x%c.length]).join("").replace(/(.{3})(.{3})/,"$1-$2"); })();
 const kept = [];
@@ -599,10 +602,12 @@ function render(){
 function prompts(){ return PROMPTS[lang] || PROMPTS.en; }
 function showSentence(){
   const t=T[lang]; const set=prompts(); const n=set.length;
-  $("progText").textContent=t.of.replace("{a}",idx+1).replace("{b}",n);
+  const si=Math.floor(idx/TAKES), tk=(idx%TAKES)+1;
+  const tkLabel=(t.take||"Take {t} of {m}").replace("{t}",tk).replace("{m}",TAKES);
+  $("progText").textContent=t.of.replace("{a}",si+1).replace("{b}",n)+(TAKES>1?(" \u00b7 "+tkLabel):"");
   $("durText").textContent=t.dur.replace("{s}",CONFIG.maxSeconds);
-  $("bar").style.width=(idx/n*100)+"%";
-  const main=set[idx], sub=(lang==="ar"?SENTENCES[idx][1]:SENTENCES[idx][0]);
+  $("bar").style.width=(idx/(n*TAKES)*100)+"%";
+  const main=set[si], sub=(lang==="ar"?SENTENCES[si][1]:SENTENCES[si][0]);
   $("sentence").innerHTML=""; $("sentence").append(main); const sm=document.createElement("small"); sm.textContent=sub; sm.lang=lang==="ar"?"en":"ar"; sm.dir=lang==="ar"?"ltr":"rtl"; $("sentence").appendChild(sm);
 }
 function ui(state){
@@ -640,14 +645,15 @@ $("recBtn").onclick=()=>{
 $("stopBtn").onclick=()=>{if(mr&&mr.state==="recording")mr.stop()};
 function resetLive(){ const v=$("vid"); if(v.src){URL.revokeObjectURL(v.src);v.removeAttribute("src")} v.srcObject=stream; v.controls=false; v.muted=true; v.play().catch(()=>{}); $("recStatus").textContent=""; blob=null; ui("idle"); }
 $("redoBtn").onclick=resetLive;
-function next(){ idx++; if(idx>=prompts().length){finish();return} showSentence(); resetLive(); }
+function next(){ idx++; if(idx>=prompts().length*TAKES){finish();return} showSentence(); resetLive(); }
 $("skipBtn").onclick=next;
 $("sendBtn").onclick=async()=>{
   const t=T[lang]; ui("sending"); $("recStatus").className="status"; $("recStatus").textContent=t.sending;
   if(!CONFIG.uploadUrl){ kept.push({idx,size:blob.size}); saved++; $("recStatus").textContent=t.sent+" "+t.kept; next(); return }
   try{
     const b64=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.onerror=rej;f.readAsDataURL(blob)});
-    const payload=JSON.stringify({code:code,sentence:idx+1,text_ar:SENTENCES[idx][0],prompt_lang:lang,prompt_text:prompts()[idx],sign_language:$("f_variety").value,variety:$("f_variety").value,hearing:$("f_hearing").value,age:$("f_age").value,region:$("f_region").value.trim(),contact:$("f_contact").value.trim(),consent:"v2-"+lang,page_version:"2",mime:blob.type,video:b64});
+    const si=Math.floor(idx/TAKES);
+    const payload=JSON.stringify({code:code,sentence:si+1,take:(idx%TAKES)+1,text_ar:SENTENCES[si][0],prompt_lang:lang,prompt_text:prompts()[si],sign_language:$("f_variety").value,variety:$("f_variety").value,hearing:$("f_hearing").value,age:$("f_age").value,region:$("f_region").value.trim(),contact:$("f_contact").value.trim(),consent:"v2-"+lang,page_version:"3",mime:blob.type,video:b64});
     const r=await fetch(CONFIG.uploadUrl,{method:"POST",body:payload,headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",referrerPolicy:"no-referrer"});
     const j=await r.json(); if(!j.ok) throw new Error(j.err||r.status);
     saved++; $("recStatus").textContent=t.sent; next();
